@@ -1,0 +1,16 @@
+# 手机网页直传专用版：仓库里只有 bedrock-modeler.zip 也能部署
+# Render 在构建阶段自动解压，startCommand 进入解压后的目录启动
+services:
+  - type: web
+    name: bedrock-modeler
+    runtime: python
+    plan: free
+    buildCommand: python3 -c 'import zipfile; zipfile.ZipFile("bedrock-modeler.zip").extractall(".")' && python3 -m compileall -q bedrock-modeler/app
+    startCommand: cd bedrock-modeler && python3 server.py
+    healthCheckPath: /healthz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.0"
+      # 首次创建 Blueprint 时弹窗填写，请填纯字母数字，如 bm2026a7k9q
+      - key: BEDROCK_TOKEN
+        sync: false
